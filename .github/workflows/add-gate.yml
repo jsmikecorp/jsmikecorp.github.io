@@ -1,0 +1,21 @@
+name: add-gate
+on:
+  push:
+    paths:
+      - .github/workflows/add-gate.yml
+permissions:
+  contents: write
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add password gate
+        run: python3 scripts/add_gate.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html app.js
+          git commit -m "Add shared password screen" || exit 0
+          git push
