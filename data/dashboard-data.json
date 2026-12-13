@@ -6,14 +6,14 @@
     "spreadsheet_url": "https://docs.google.com/spreadsheets/d/1kxMS1_UzlhUXqFpGwjqpTnQt9tbEn0eR9BaUmDelfVo/edit",
     "sheet_name": "단지",
     "fetch_mode": "csv_file",
-    "synced_at_kst": "2026-12-13 08:07:40",
-    "synced_at_iso": "2026-12-13T08:07:40.942707+09:00",
-    "next_refresh_kst": "2026-12-14 08:00:00",
-    "next_refresh_iso": "2026-12-14T08:00:00+09:00",
+    "synced_at_kst": "2026-12-14 08:08:12",
+    "synced_at_iso": "2026-12-14T08:08:12.411465+09:00",
+    "next_refresh_kst": "2026-12-15 08:00:00",
+    "next_refresh_iso": "2026-12-15T08:00:00+09:00",
     "schedule_label": "매일 오전 08:00 정각 (KST)",
     "timezone": "Asia/Seoul",
-    "total_records": 96,
-    "unique_apartments": 51
+    "total_records": 97,
+    "unique_apartments": 52
   },
   "directory": {
     "source_file": "코드용_임직원연락처_20260106.xlsx",
@@ -281,6 +281,30 @@
     ]
   },
   "records": [
+    {
+      "id": 98,
+      "survey_date": "2026-12-14",
+      "survey_time": "07:53:42",
+      "saved_at": "2026-12-14 07:53:42",
+      "updated_at": "2026-12-14 07:55:05",
+      "author": "운남삼성",
+      "department": "미지정",
+      "department_source": "미지정",
+      "apartment_name": "운남삼성",
+      "apartment_code": "A50681610",
+      "apartment_key": "A50681610",
+      "address": "광주광역시 광산구 임방울대로 142-12 / 전남광주통합특별시 광산구 운남동 387-22 운남삼성",
+      "region": "광주",
+      "households": 1956,
+      "drive_link": "https://drive.google.com/drive/folders/1N4UBY1oVgOBCcMynzkkVkx_2afSdS1R_",
+      "note": "",
+      "replacement_plan": "관리사무소측은 없다고 함",
+      "cctv_vendor": "한화",
+      "parking_vendor": "AJ파크",
+      "is_test": false,
+      "duplicate_count": 1,
+      "is_latest_for_apartment": true
+    },
     {
       "id": 97,
       "survey_date": "2026-12-11",
