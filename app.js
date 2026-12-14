@@ -66,7 +66,7 @@
   async function loadData() {
     try {
       let resp = await fetch("/api/data", { cache: "no-store" });
-      if (!resp.ok) resp = await fetch("data/dashboard-data.json", { cache: "no-store" });
+      if (!resp.ok) resp = await fetch("data/dashboard-data.json?v=20261214-0944", { cache: "no-store" });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       state.payload = await resp.json();
       const meta = state.payload.meta || {};
