@@ -13,7 +13,7 @@
   <link rel="icon" href="apple-touch-icon.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261214-ui" />
   <style>
     body.gate-on > :not(#gate):not(#exit-ask) { display: none !important; }
     #exit-ask { display: none; position: fixed; inset: 0; z-index: 200; background: rgba(15,23,36,.55); place-items: center; padding: 20px; }
@@ -70,8 +70,11 @@
         </div>
       </div>
 
-      <!-- Row 1: Team (Department) Selector Chips -->
-      <div class="chips-row" id="team-chips" role="tablist" aria-label="소속 팀 선택"></div>
+      <div class="team-scroller">
+        <button type="button" id="team-prev" class="chip-nav hidden" aria-label="이전 팀">‹</button>
+        <div class="chips-row" id="team-chips" role="tablist" aria-label="소속 팀 선택"></div>
+        <button type="button" id="team-next" class="chip-nav hidden" aria-label="다음 팀">›</button>
+      </div>
 
       <!-- Row 2: Period & Filter Option Chips -->
       <div class="chips-row chips-row-sub">
@@ -223,6 +226,6 @@
     </div>
   </div>
 </div>
-  <script src="app.js?v=20261214-0944"></script>
+  <script src="app.js?v=20261214-ui"></script>
 </body>
 </html>
