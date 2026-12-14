@@ -776,4 +776,76 @@
   document.body.classList.add("gate-on");
   $("gate").hidden = false;
   $("gate-pw").focus();
+
+  const exitAsk = $("exit-ask");
+  let leavingApp = false;
+  let backArmed = false;
+
+  function dashIsHome() {
+    return $("modal").classList.contains("hidden")
+      && !state.selectedAuthor
+      && !state.selectedDate
+      && !String(state.search || "").trim()
+      && !state.selectedTeam
+      && state.period === "all"
+      && state.visibleLimit === 25
+      && state.dedupe === true
+      && state.excludeTest === true
+      && state.showZeroMembers === false;
+  }
+
+  function resetDashHome() {
+    state.selectedTeam = "";
+    state.selectedAuthor = "";
+    state.selectedDate = "";
+    state.period = "all";
+    state.search = "";
+    state.visibleLimit = 25;
+    state.dedupe = true;
+    state.excludeTest = true;
+    state.showZeroMembers = false;
+    const search = $("search-input");
+    if (search) search.value = "";
+    document.querySelectorAll(".period-chip").forEach((b) => b.classList.toggle("on", b.dataset.period === "all"));
+    $("chip-dedupe").classList.add("on");
+    $("chip-notest").classList.add("on");
+    $("chip-zero").classList.remove("on");
+    $("modal").classList.add("hidden");
+    if (state.payload) renderAll();
+    window.scrollTo(0, 0);
+  }
+
+  function armBack() {
+    if (backArmed) return;
+    backArmed = true;
+    history.replaceState({ pt: "boot" }, "");
+    history.pushState({ pt: "home" }, "");
+  }
+
+  function leaveWebApp() {
+    leavingApp = true;
+    exitAsk.classList.remove("show");
+    try { window.close(); } catch (e) {}
+    setTimeout(() => { history.go(-(history.length + 1)); }, 40);
+    setTimeout(() => {
+      if (document.visibilityState === "hidden") return;
+      location.replace("about:blank");
+    }, 400);
+  }
+
+  window.addEventListener("popstate", () => {
+    if (leavingApp) return;
+    const pastGate = !document.body.classList.contains("gate-on");
+    if (pastGate && !dashIsHome()) {
+      resetDashHome();
+      history.pushState({ pt: "home" }, "");
+      return;
+    }
+    history.pushState({ pt: "home" }, "");
+    exitAsk.classList.add("show");
+  });
+
+  $("exit-no").addEventListener("click", () => exitAsk.classList.remove("show"));
+  $("exit-yes").addEventListener("click", leaveWebApp);
+  armBack();
 })();
