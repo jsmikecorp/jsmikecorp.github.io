@@ -15,7 +15,16 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="styles.css" />
   <style>
-    body.gate-on > :not(#gate) { display: none !important; }
+    body.gate-on > :not(#gate):not(#exit-ask) { display: none !important; }
+    #exit-ask { display: none; position: fixed; inset: 0; z-index: 200; background: rgba(15,23,36,.55); place-items: center; padding: 20px; }
+    #exit-ask.show { display: grid; }
+    #exit-ask .ask-card { width: 100%; max-width: 360px; background: #fff; border-radius: 14px; padding: 18px 16px 14px; box-shadow: 0 8px 28px #0003; }
+    #exit-ask h2 { margin: 0 0 6px; font-size: 18px; }
+    #exit-ask p { margin: 0 0 14px; color: #556; font-size: 14px; }
+    #exit-ask .ask-row { display: flex; gap: 8px; }
+    #exit-ask button { flex: 1; min-height: 52px; border: 0; border-radius: 10px; font-size: 17px; font-weight: 700; cursor: pointer; }
+    #exit-ask .no { background: #e7ecf3; color: #1d2433; }
+    #exit-ask .yes { background: #b3261e; color: #fff; }
     #gate[hidden] { display: none !important; }
     #gate { min-height: 100vh; background: #f2f4f7; color: #1d2433; font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
     .gate-bar { background: #0f7a62; color: #fff; padding: 12px 14px; font-size: 17px; }
@@ -204,6 +213,16 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="app.js"></script>
+  <div id="exit-ask" role="dialog" aria-modal="true" aria-labelledby="exit-ask-title">
+  <div class="ask-card">
+    <h2 id="exit-ask-title">종료하시겠습니까?</h2>
+    <p>아니오를 누르면 이 화면에 남습니다.</p>
+    <div class="ask-row">
+      <button type="button" id="exit-no" class="no">아니오</button>
+      <button type="button" id="exit-yes" class="yes">네</button>
+    </div>
+  </div>
+</div>
+  <script src="app.js?v=20261214-back"></script>
 </body>
 </html>
