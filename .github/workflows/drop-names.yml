@@ -15,7 +15,7 @@ jobs:
           python3 - << 'PY'
           import json
           from pathlib import Path
-          drop = {("김남훈", "법인영업1팀"), ("김상현", "법인영업1팀"), ("김경원", "채널영업팀")}
+          drop = {("김남훈", "법인영업1팀"), ("김상현", "법인영업1팀"), ("김경원", "채널영업팀"), ("이지희", "영업지원팀")}
           p = Path("data/dashboard-data.json")
           d = json.loads(p.read_text(encoding="utf-8"))
           roster = [r for r in d["directory"]["sales_roster"] if (r["name"], r["department"]) not in drop]

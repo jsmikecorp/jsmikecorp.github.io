@@ -18,11 +18,11 @@
   "directory": {
     "source_file": "임직원 현황_그록.xlsx",
     "primary_sheet": "부서이름",
-    "sales_total_employees": 53,
+    "sales_total_employees": 52,
     "sales_departments": [
       {
         "department": "영업지원팀",
-        "headcount": 9
+        "headcount": 8
       },
       {
         "department": "법인영업1팀",
@@ -180,10 +180,6 @@
       },
       {
         "name": "이연희",
-        "department": "영업지원팀"
-      },
-      {
-        "name": "이지희",
         "department": "영업지원팀"
       },
       {

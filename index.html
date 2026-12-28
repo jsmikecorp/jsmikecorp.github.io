@@ -195,6 +195,19 @@
       </section>
     </div>
 
+    <!-- 직원별 접속 통계 (현장조사 앱 개인 로그인, 실시간) -->
+    <section class="ios-card login-stats-card" id="login-stats-section">
+      <div class="section-head">
+        <div>
+          <h2 id="login-stats-title">직원별 접속 통계</h2>
+          <p class="col-sub" id="login-stats-sub">현장조사 앱 개인 비밀번호 로그인 기준 · 실시간</p>
+        </div>
+        <button type="button" id="btn-login-stats-refresh" class="chip chip-sm">새로고침</button>
+      </div>
+      <div id="login-stats-summary" class="ls-summary tabular">접속 통계 불러오는 중...</div>
+      <div id="login-stats-body" class="ls-scroll"></div>
+    </section>
+
     <footer class="footer tabular">
       매일 오전 08:00 정각 자동 갱신 (Asia/Seoul) · 소속 매칭: 임직원 현황_그록.xlsx (부서이름)
     </footer>

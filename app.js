@@ -63,12 +63,32 @@
     }
   }
 
+  // 20261228: 명단 제외 인원. 외부 동기화가 data/dashboard-data.json을 다시 덮어써도 명단·직원 수·팀 인원에서 빠지도록 화면에서 제외.
+  const DROPPED_ROSTER = [{ name: "이지희", department: "영업지원팀" }];
+  function applyRosterDrops(payload) {
+    const dir = payload && payload.directory;
+    if (!dir || !Array.isArray(dir.sales_roster)) return payload;
+    const roster = dir.sales_roster.filter((m) => !DROPPED_ROSTER.some((x) => x.name === m.name && x.department === m.department));
+    if (roster.length === dir.sales_roster.length) return payload;
+    dir.sales_roster = roster;
+    dir.sales_total_employees = roster.length;
+    if (Array.isArray(dir.sales_departments)) {
+      const counts = {};
+      for (const m of roster) counts[m.department] = (counts[m.department] || 0) + 1;
+      dir.sales_departments = dir.sales_departments
+        .filter((d) => counts[d.department])
+        .map((d) => ({ ...d, headcount: counts[d.department] }));
+    }
+    return payload;
+  }
+
   async function loadData() {
+    loadLoginStats(); // 접속 통계는 병렬로 읽고, 실패해도 기존 대시보드에 영향 없음
     try {
       let resp = await fetch("/api/data", { cache: "no-store" });
       if (!resp.ok) resp = await fetch("data/dashboard-data.json?v=20261216-org", { cache: "no-store" });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      state.payload = await resp.json();
+      state.payload = applyRosterDrops(await resp.json());
       const meta = state.payload.meta || {};
       $("last-sync-text").textContent = `업데이트 ${meta.synced_at_kst || "-"} KST`;
       if (meta.spreadsheet_url) $("source-link").href = meta.spreadsheet_url;
@@ -86,7 +106,7 @@
     try {
       const resp = await fetch("/api/refresh", { method: "POST" });
       if (resp.ok) {
-        state.payload = await resp.json();
+        state.payload = applyRosterDrops(await resp.json());
         $("last-sync-text").textContent = `업데이트 ${state.payload.meta.synced_at_kst} KST`;
         renderAll();
         showToast(`동기화 완료 (${state.payload.meta.total_records}건)`);
@@ -521,6 +541,7 @@
                 <span class="ec-dept">${esc(emp.department)}</span>
               </div>
               <div class="ec-sub tabular">고유 ${emp.apts.size}개 단지 · ${lastTxt}</div>
+              ${loginBadgeHtml(emp)}
             </div>
             <div class="ec-right">
               <div class="ec-count tabular ${emp.count === 0 ? "zero" : ""}">${emp.count}<small>건</small></div>
@@ -708,6 +729,130 @@
     showToast(`${rows.length}건 CSV 저장 완료`);
   }
 
+  // ── 직원별 접속 통계 (Apps Script loginStats, 읽기 전용) ──
+  const LOGIN_STATS_URL = "https://script.google.com/macros/s/AKfycbzM_rhgG4GDs0L068ymoBCIZt-MEqf5sh4Qk8GaSoG_Xti17_VFrYtw2g0RZJOP_yUsUw/exec?mode=loginStats";
+  state.loginStats = null;        // { synced_at_kst, stats: [...] }
+  state.loginStatsState = "idle"; // idle | loading | ok | error
+  let loginStatsSeq = 0;
+
+  function validLoginStats(d) {
+    return d && d.ok === true && Array.isArray(d.stats);
+  }
+
+  function fetchLoginStatsJsonp(timeoutMs = 15000) {
+    return new Promise((resolve, reject) => {
+      const cb = "__lsCb_" + Date.now() + "_" + Math.floor(Math.random() * 1e6);
+      const script = document.createElement("script");
+      const cleanup = () => { clearTimeout(timer); delete window[cb]; script.remove(); };
+      const timer = setTimeout(() => { cleanup(); reject(new Error("시간 초과")); }, timeoutMs);
+      window[cb] = (data) => { cleanup(); resolve(data); };
+      script.onerror = () => { cleanup(); reject(new Error("불러오기 실패")); };
+      script.src = LOGIN_STATS_URL + "&callback=" + cb + "&_=" + Date.now();
+      document.head.appendChild(script);
+    });
+  }
+
+  async function fetchLoginStats() {
+    try {
+      const resp = await fetch(LOGIN_STATS_URL, { cache: "no-store", redirect: "follow" });
+      if (resp.ok) {
+        const d = await resp.json();
+        if (validLoginStats(d)) return d;
+      }
+    } catch (e) { /* CORS 등으로 실패하면 JSONP로 재시도 */ }
+    const d = await fetchLoginStatsJsonp();
+    if (!validLoginStats(d)) throw new Error("응답 형식 오류");
+    return d;
+  }
+
+  async function loadLoginStats(manual = false) {
+    const seq = ++loginStatsSeq;
+    const btn = $("btn-login-stats-refresh");
+    if (manual && btn) { btn.disabled = true; btn.textContent = "불러오는 중..."; }
+    if (!state.loginStats) state.loginStatsState = "loading";
+    try {
+      const d = await fetchLoginStats();
+      if (seq !== loginStatsSeq) return;
+      state.loginStats = d;
+      state.loginStatsState = "ok";
+      if (manual) showToast("접속 통계 새로고침 (" + (d.synced_at_kst || "-") + ")");
+    } catch (err) {
+      if (seq !== loginStatsSeq) return;
+      if (!state.loginStats) state.loginStatsState = "error";
+      if (manual) showToast("접속 통계를 불러오지 못했습니다.");
+    } finally {
+      if (manual && btn) { btn.disabled = false; btn.textContent = "새로고침"; }
+    }
+    if (state.payload) renderAll();
+    else renderLoginStats([]);
+  }
+
+  function normName(v) { return String(v ?? "").replace(/\s+/g, ""); }
+
+  function findLoginStat(emp) {
+    const list = state.loginStats?.stats || [];
+    const n = normName(emp.name);
+    const same = list.filter((s) => normName(s.name) === n);
+    if (same.length > 1 && emp.department) {
+      const both = same.find((s) => s.dept === emp.department);
+      if (both) return both;
+    }
+    return same[0] || null;
+  }
+
+  function fmtLoginAt(v) {
+    const m = String(v || "").match(/^\d{4}-(\d{2}-\d{2})[ T](\d{2}:\d{2})/);
+    return m ? m[1] + " " + m[2] : "";
+  }
+
+  function loginBadgeHtml(emp) {
+    if (state.loginStatsState !== "ok" || !state.loginStats) return "";
+    const st = findLoginStat(emp);
+    if (!st) return '<div class="ec-login none tabular">개인계정 없음</div>';
+    const cnt = Number(st.count) || 0;
+    if (cnt <= 0) return '<div class="ec-login zero tabular">접속 0회</div>';
+    const at = fmtLoginAt(st.lastAt);
+    return '<div class="ec-login tabular">접속 ' + cnt + '회' + (at ? ' · 최근 ' + esc(at) : '') + '</div>';
+  }
+
+  function renderLoginStats(teamRows) {
+    const sum = $("login-stats-summary");
+    const body = $("login-stats-body");
+    if (!sum || !body) return;
+    const team = state.selectedTeam;
+    $("login-stats-title").textContent = team ? team + " 직원별 접속 통계" : "직원별 접속 통계";
+    if (state.loginStatsState !== "ok" || !state.loginStats) {
+      sum.textContent = state.loginStatsState === "error"
+        ? "접속 통계를 불러오지 못했습니다. 새로고침을 눌러 다시 시도해 주세요."
+        : "접속 통계 불러오는 중...";
+      body.innerHTML = "";
+      return;
+    }
+    // 등록 건수: 현재 기간·팀·중복제거·테스트제외 조건과 같은 기준
+    const reg = new Map();
+    for (const r of teamRows || []) {
+      if (state.selectedDate && r.survey_date !== state.selectedDate) continue;
+      reg.set(normName(r.author), (reg.get(normName(r.author)) || 0) + 1);
+    }
+    const rows = (state.loginStats.stats || [])
+      .filter((s) => !team || s.dept === team)
+      .map((s) => ({ ...s, count: Number(s.count) || 0, reg: reg.get(normName(s.name)) || 0 }))
+      .sort((a, b) => b.count - a.count || String(a.name).localeCompare(String(b.name), "ko"));
+    const users = rows.filter((s) => s.count > 0).length;
+    const total = rows.reduce((a, s) => a + s.count, 0);
+    sum.innerHTML = (team ? esc(team) : "전체 팀") + " · 대상 <b>" + rows.length + "명</b> · 접속 인원 <b>" + users + "명</b> · 총 접속 횟수 <b>" + total + "회</b>"
+      + (state.loginStats.synced_at_kst ? " · 조회 " + esc(state.loginStats.synced_at_kst) : "");
+    if (!rows.length) {
+      body.innerHTML = '<div class="empty-box">표시할 직원이 없습니다.</div>';
+      return;
+    }
+    body.innerHTML = '<table class="ls-table"><thead><tr><th>부서</th><th>이름</th><th class="num">누적 접속 횟수</th><th>최근 접속 시각</th><th class="num">등록 건수</th></tr></thead><tbody>'
+      + rows.map((s) => '<tr class="' + (s.active === false ? "inactive" : "") + '"><td>' + esc(s.dept) + '</td><td>' + esc(s.name)
+        + (s.active === false ? '<span class="ls-off">중지</span>' : '') + '</td><td class="num ' + (s.count === 0 ? "zero" : "") + '">' + s.count + '회</td><td class="tabular">'
+        + esc(s.lastAt || "-") + '</td><td class="num ' + (s.reg === 0 ? "zero" : "") + '">' + s.reg + '건</td></tr>').join("")
+      + '</tbody></table>';
+  }
+
   function renderAll() {
     if (!state.payload) return;
     const periodRows = getPeriodRecords();
@@ -720,6 +865,7 @@
     renderHeatmap(employees, teamRows, allDates);
     renderEmployeeCards(employees, allDates);
     renderVisitedPanel(teamRows, allDates);
+    renderLoginStats(teamRows);
   }
 
   // Events
@@ -784,6 +930,8 @@
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
     return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
   }
+
+  $("btn-login-stats-refresh").addEventListener("click", () => loadLoginStats(true));
 
   function startDash() {
     if (dashStarted) return;

@@ -813,3 +813,28 @@ html, body {
   .visited-head h2 { font-size: 16px; }
   .chip-nav { width: 28px; height: 28px; }
 }
+
+/* 20261228 직원별 접속 통계 */
+.ec-login {
+  display: inline-block;
+  margin-top: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(10, 132, 255, 0.14);
+  color: var(--blue);
+}
+.ec-login.zero { background: rgba(255, 255, 255, 0.06); color: var(--sub); }
+.ec-login.none { background: transparent; color: var(--dim); padding-left: 0; font-weight: 500; }
+.login-stats-card { margin-top: 16px; }
+.ls-summary { font-size: 13px; color: var(--sub); margin-bottom: 10px; }
+.ls-summary b { color: var(--tx); font-weight: 700; }
+.ls-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.ls-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ls-table th, .ls-table td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.ls-table th { color: var(--sub); font-weight: 600; font-size: 12px; }
+.ls-table td.num, .ls-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.ls-table td.zero { color: var(--dim); }
+.ls-table tr.inactive td { color: var(--dim); }
+.ls-off { font-size: 11px; color: var(--amber); margin-left: 4px; }
