@@ -6,14 +6,14 @@
     "spreadsheet_url": "https://docs.google.com/spreadsheets/d/1kxMS1_UzlhUXqFpGwjqpTnQt9tbEn0eR9BaUmDelfVo/edit",
     "sheet_name": "단지",
     "fetch_mode": "csv_file",
-    "synced_at_kst": "2026-12-30 18:14:03",
-    "synced_at_iso": "2026-12-30T18:14:03.853441+09:00",
-    "next_refresh_kst": "2026-12-31 08:00:00",
-    "next_refresh_iso": "2026-12-31T08:00:00+09:00",
+    "synced_at_kst": "2027-01-01 08:05:50",
+    "synced_at_iso": "2027-01-01T08:05:50.648570+09:00",
+    "next_refresh_kst": "2027-01-02 08:00:00",
+    "next_refresh_iso": "2027-01-02T08:00:00+09:00",
     "schedule_label": "매일 오전 08:00 정각 (KST)",
     "timezone": "Asia/Seoul",
-    "total_records": 211,
-    "unique_apartments": 126
+    "total_records": 212,
+    "unique_apartments": 127
   },
   "directory": {
     "source_file": "임직원 현황_그록.xlsx",
@@ -281,6 +281,30 @@
     ]
   },
   "records": [
+    {
+      "id": 213,
+      "survey_date": "2026-12-31",
+      "survey_time": "13:45:14",
+      "saved_at": "2026-12-31 13:45:14",
+      "updated_at": "2026-12-31 13:45:14",
+      "author": "이준형",
+      "department": "제주지점",
+      "department_source": "부서이름",
+      "apartment_name": "아라스위첸",
+      "apartment_code": "A69075601",
+      "apartment_key": "A69075601",
+      "address": "제주특별자치도 제주시 아란9길 22 / 제주특별자치도 제주시 아라일동 6088 아라스위첸",
+      "region": "제주",
+      "households": 572,
+      "drive_link": "https://drive.google.com/drive/folders/1Uaj6POE861vUmwh4fzqoTNZiKMuV8MTu",
+      "note": "",
+      "replacement_plan": "작년 교체 및 증설하여 계획없음",
+      "cctv_vendor": "삼성",
+      "parking_vendor": "알수없음",
+      "is_test": false,
+      "duplicate_count": 1,
+      "is_latest_for_apartment": true
+    },
     {
       "id": 212,
       "survey_date": "2026-12-30",
